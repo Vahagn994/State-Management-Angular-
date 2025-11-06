@@ -1,0 +1,90 @@
+@if (isLoggedIn()) {
+  <div class="w-[90%] sm:w-[70%] md:w-[50%] lg:w-[40%] mx-auto p-6 bg-white rounded-lg shadow-lg mt-10">
+    <h1 class="text-2xl font-semibold text-center mb-6">Todo List</h1>
+
+    <div class="mb-4">
+      <input
+        nz-input
+        [(ngModel)]="newTodo"
+        type="text"
+        placeholder="Add a new todo"
+        class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+      />
+    </div>
+
+    <div class="mb-4">
+      <button
+        nz-button
+        nzType="primary"
+        (click)="addTodo()"
+        class="w-full py-2 px-4 text-white font-semibold bg-primary-500 rounded-lg transition-colors hover:bg-primary-600"
+      >
+        Add Todo
+      </button>
+    </div>
+
+    <div class="mb-4">
+      <input
+        nz-input
+        [(ngModel)]="searchTerm"
+        type="text"
+        placeholder="Search Todos"
+        class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+      />
+    </div>
+
+    @if ((todos$ | async)?.length === 0) {
+      <div class="text-center text-gray-600">No Todos</div>
+    }
+
+    <ul class="space-y-4">
+      @for (todo of (filteredTodos() | async); track trackTodoById) {
+        <li
+          class="flex justify-between items-center bg-gray-100 p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+          <span
+            [ngClass]="{'line-through text-gray-400': todo.status === 'completed'}"
+            class="text-lg font-medium"
+          >
+            {{ todo.text }}
+          </span>
+          <div>
+            @if (todo.status === 'active') {
+              <button
+                nz-button
+                nzType="primary"
+                (click)="markComplete(todo.id)"
+                class="mr-2 py-1 px-3 text-white bg-green-500 rounded-lg hover:bg-green-600 transition-colors"
+              >
+                Complete
+              </button>
+            }
+            <button
+              nz-button
+              nzType="primary"
+              (click)="deleteTodo(todo.id)"
+              class="py-1 px-3 text-white bg-red-500 rounded-lg hover:bg-red-600 transition-colors"
+            >
+              Delete
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+
+    <div class="mt-6 text-center">
+      <button
+        nz-button
+        (click)="logout()"
+        class="py-2 px-6 text-white bg-secondary-500 rounded-lg hover:bg-secondary-600 transition-colors"
+      >
+        Logout
+      </button>
+    </div>
+  </div>
+}
+
+@if (!isLoggedIn()) {
+  <div class="flex justify-center items-center mt-10">
+    <h1 class="text-2xl font-semibold">Please Log In</h1>
+  </div>
+}
